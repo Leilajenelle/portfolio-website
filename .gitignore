@@ -1,0 +1,16 @@
+# dependencies
+node_modules/
+# build output
+dist/
+.astro/
+# environment and secrets
+.env
+.env.*
+!.env.example
+# n8n workflow exports (contain account IDs)
+*.n8n.json
+n8n-exports/
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
