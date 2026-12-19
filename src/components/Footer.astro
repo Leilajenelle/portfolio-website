@@ -1,12 +1,13 @@
 ---
+import { url } from '../lib/url';
 import { site } from '../data/site';
 
 const links = [
   site.email && { href: `mailto:${site.email}`, label: 'Email' },
   site.linkedinUrl && { href: site.linkedinUrl, label: 'LinkedIn' },
   { href: site.githubUrl, label: 'GitHub' },
-  site.resumeUrl && { href: site.resumeUrl, label: 'Resume' },
-  { href: '/notes/', label: 'Notes' },
+  site.resumeUrl && { href: url(site.resumeUrl), label: 'Resume' },
+  { href: url('/notes/'), label: 'Notes' },
 ].filter(Boolean) as { href: string; label: string }[];
 ---
 

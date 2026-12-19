@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/url';
 import SectionHeading from './SectionHeading.astro';
 import { site } from '../data/site';
 ---
@@ -8,7 +9,7 @@ import { site } from '../data/site';
     <div class="reveal relative mx-auto w-full max-w-[320px]">
       <div class="absolute inset-0 translate-x-3 translate-y-3 rounded-3xl border border-warm/50" aria-hidden="true"></div>
       <img
-        src={site.photo}
+        src={url(site.photo)}
         alt={`Portrait of ${site.name}`}
         width="400"
         height="500"

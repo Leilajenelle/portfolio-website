@@ -51,4 +51,4 @@ After posting, the workflow writes the post link and time into the sheet. If Fac
 
 ---
 
-Want a setup like this for your page? [Let's talk](/#contact).
+Want a setup like this for your page? [Let's talk](../../#contact).

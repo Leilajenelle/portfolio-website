@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/url';
 interface Props {
   title?: string;
 }
@@ -10,5 +11,5 @@ const { title = 'Need something like this for your business?' } = Astro.props;
     <p class="text-lg font-semibold">{title}</p>
     <p class="mt-1 text-muted">Tell me which task eats your time, and I'll show you how I'd automate it.</p>
   </div>
-  <a href="/#contact" class="btn btn-primary group shrink-0">Let's talk <span class="arrow">→</span></a>
+  <a href={url('/#contact')} class="btn btn-primary group shrink-0">Let's talk <span class="arrow">→</span></a>
 </aside>

@@ -33,4 +33,7 @@ Copy `.env.example` to `.env` and set `PUBLIC_CONTACT_WEBHOOK_URL` to an n8n web
 
 ## Deploy
 
-Connect the GitHub repo to Netlify or Vercel (build command `npm run build`, output folder `dist`). Set `site.url` in `src/data/site.ts` to your domain first.
+Every push to `main` deploys to GitHub Pages through `.github/workflows/deploy.yml`:
+https://leilajenelle.github.io/portfolio-website/
+
+Internal links go through `url()` in `src/lib/url.ts`, which adds the `/portfolio-website` prefix. For a custom domain later, change `site` and remove `base` in `astro.config.mjs`.

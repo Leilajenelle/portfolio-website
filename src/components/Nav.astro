@@ -1,18 +1,19 @@
 ---
+import { url } from '../lib/url';
 import ThemeToggle from './ThemeToggle.astro';
 import { site } from '../data/site';
 
 const links = [
-  { href: '/#work', label: 'Work' },
-  { href: '/#services', label: 'Services' },
-  { href: '/notes/', label: 'Notes' },
-  { href: '/#about', label: 'About' },
+  { href: url('/#work'), label: 'Work' },
+  { href: url('/#services'), label: 'Services' },
+  { href: url('/notes/'), label: 'Notes' },
+  { href: url('/#about'), label: 'About' },
 ];
 ---
 
 <header class="sticky top-0 z-50 border-b border-line bg-bg/80 backdrop-blur-md">
   <nav class="container-page flex h-16 items-center justify-between" aria-label="Main">
-    <a href="/" class="flex items-center gap-3 font-mono text-sm font-semibold">
+    <a href={url('/')} class="flex items-center gap-3 font-mono text-sm font-semibold">
       <span class="logo-dot" aria-hidden="true"></span>
       {site.name}
     </a>
@@ -22,7 +23,7 @@ const links = [
         {links.map((link) => <li><a class="nav-link" href={link.href}>{link.label}</a></li>)}
       </ul>
       <ThemeToggle />
-      <a href="/#contact" class="btn btn-primary btn-sm">Let's talk</a>
+      <a href={url('/#contact')} class="btn btn-primary btn-sm">Let's talk</a>
     </div>
 
     <div class="flex items-center gap-2 md:hidden">
@@ -38,7 +39,7 @@ const links = [
   <div id="mobile-menu" class="hidden border-t border-line md:hidden">
     <ul class="container-page flex flex-col gap-1 py-4 text-muted">
       {links.map((link) => <li><a class="nav-link block py-2" href={link.href}>{link.label}</a></li>)}
-      <li><a href="/#contact" class="btn btn-primary btn-sm mt-2">Let's talk</a></li>
+      <li><a href={url('/#contact')} class="btn btn-primary btn-sm mt-2">Let's talk</a></li>
     </ul>
   </div>
 </header>

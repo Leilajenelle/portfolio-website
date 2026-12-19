@@ -35,4 +35,4 @@ Inboxes contain logos, screenshots and spreadsheets too. The extraction step ret
 
 ---
 
-Drowning in receipts? [Let's automate them](/#contact).
+Drowning in receipts? [Let's automate them](../../#contact).

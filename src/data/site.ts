@@ -9,7 +9,6 @@ export const site = {
     'AI Automation Specialist building n8n workflows and AI assistants for online businesses: social media posting, invoice processing and customer replies.',
   subline:
     'I build n8n workflows and AI assistants that post to your pages, read your invoices and answer your customers, so you can focus on selling.',
-  url: 'https://example.com', // TODO: your domain, e.g. https://yourname.com
   email: '', // TODO: public contact email (used by the email link and the form fallback)
   bookingUrl: '', // TODO: Cal.com or Calendly link for the free call
   linkedinUrl: '', // TODO: your LinkedIn profile
