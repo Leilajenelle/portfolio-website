@@ -1,0 +1,39 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import { site } from '../data/site';
+---
+
+<section id="about" class="section border-y border-line bg-surface/40">
+  <div class="container-page grid items-center gap-14 md:grid-cols-[minmax(0,320px)_1fr]">
+    <div class="reveal relative mx-auto w-full max-w-[320px]">
+      <div class="absolute inset-0 translate-x-3 translate-y-3 rounded-3xl border border-warm/50" aria-hidden="true"></div>
+      <img
+        src={site.photo}
+        alt={`Portrait of ${site.name}`}
+        width="400"
+        height="500"
+        class="relative aspect-[4/5] w-full rounded-3xl border border-line object-cover"
+        loading="lazy"
+      />
+    </div>
+
+    <div class="reveal">
+      <SectionHeading index="04" label="About" title="From doing the busywork to automating it" />
+      <div class="mt-6 space-y-4 text-lg leading-relaxed text-muted">
+        <p>
+          Before automation, I worked in online business: handling invoices, tax filing, and posting to Facebook and TikTok. I
+          know which tasks quietly eat a seller's week.
+        </p>
+        <p>
+          Then I started teaching <span class="text-ink">n8n</span> and AI to do them. Now I build workflows that post to pages,
+          read invoices and answer customers, so owners can spend their time on products and people.
+        </p>
+        <p>
+          I believe automation should be simple enough that your team trusts it: clear steps, checks before anything goes live,
+          and a record of everything it did.
+        </p>
+      </div>
+      <p class="mt-6 font-mono text-xs text-muted">{site.location}</p>
+    </div>
+  </div>
+</section>

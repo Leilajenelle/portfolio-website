@@ -1,0 +1,101 @@
+---
+import { site } from '../data/site';
+
+const endpoint = import.meta.env.PUBLIC_CONTACT_WEBHOOK_URL ?? '';
+---
+
+<section id="contact" class="section">
+  <div class="container-page">
+    <div class="card reveal relative overflow-hidden p-8 md:p-14">
+      <div class="hero-glow hero-glow--blue" aria-hidden="true"></div>
+      <div class="relative grid gap-12 lg:grid-cols-2">
+        <div>
+          <p class="eyebrow">07 // Contact</p>
+          <h2 class="mt-4 text-3xl font-bold tracking-tight text-balance md:text-4xl">
+            Have a task you never want to do again? <span class="text-accent">Let's automate it.</span>
+          </h2>
+          <p class="mt-5 text-lg text-muted">
+            Tell me what eats your time. I'll reply with how I'd automate it.
+          </p>
+          <div class="mt-8 flex flex-wrap gap-3">
+            {
+              site.bookingUrl && (
+                <a href={site.bookingUrl} class="btn btn-primary group">
+                  Book a free 20-minute call <span class="arrow">→</span>
+                </a>
+              )
+            }
+            {site.email && <a href={`mailto:${site.email}`} class="btn btn-ghost">{site.email}</a>}
+          </div>
+        </div>
+
+        <form id="contact-form" class="space-y-4" data-endpoint={endpoint} data-email={site.email} novalidate>
+          <div>
+            <label for="cf-name" class="mb-1.5 block text-sm font-medium">Name</label>
+            <input id="cf-name" name="name" class="field" autocomplete="name" required />
+          </div>
+          <div>
+            <label for="cf-email" class="mb-1.5 block text-sm font-medium">Email</label>
+            <input id="cf-email" name="email" type="email" class="field" autocomplete="email" required />
+          </div>
+          <div>
+            <label for="cf-task" class="mb-1.5 block text-sm font-medium">What task would you like to automate?</label>
+            <textarea id="cf-task" name="task" rows="4" class="field resize-y" placeholder="e.g. Posting our new products to Facebook every day" required></textarea>
+          </div>
+          <div class="hidden" aria-hidden="true">
+            <label for="cf-company">Company</label>
+            <input id="cf-company" name="company" tabindex="-1" autocomplete="off" />
+          </div>
+          <button type="submit" class="btn btn-primary w-full justify-center">Send message</button>
+          <p id="cf-status" class="min-h-5 text-sm text-muted" role="status"></p>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const form = document.getElementById('contact-form') as HTMLFormElement | null;
+  const status = document.getElementById('cf-status');
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!status) return;
+    if (!form.checkValidity()) {
+      status.textContent = 'Please fill in your name, a valid email and the task.';
+      return;
+    }
+
+    const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    if (data.company) return; // spam trap
+
+    const endpoint = form.dataset.endpoint;
+    const email = form.dataset.email;
+
+    if (!endpoint) {
+      if (email) {
+        const body = encodeURIComponent(`${data.task}\n\n${data.name} (${data.email})`);
+        window.location.href = `mailto:${email}?subject=${encodeURIComponent('Automation enquiry')}&body=${body}`;
+      } else {
+        status.textContent = 'The contact form is not connected yet.';
+      }
+      return;
+    }
+
+    status.textContent = 'Sending…';
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: data.name, email: data.email, task: data.task, source: 'portfolio' }),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      form.reset();
+      status.textContent = "Thanks! Your message is in. I'll get back to you soon.";
+    } catch {
+      status.textContent = email
+        ? `Something went wrong. Please email me at ${email}.`
+        : 'Something went wrong. Please try again in a moment.';
+    }
+  });
+</script>
