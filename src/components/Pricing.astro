@@ -1,0 +1,38 @@
+---
+import Picture from './Picture.astro';
+import { services, packages, hourlyRate } from '../data/site';
+
+const quote = 'Ask for a quote';
+---
+
+<section id="pricing" class="wrap py-16 sm:py-24">
+	<div class="reveal text-center">
+		<h2 class="section-title">Work With Me</h2>
+		<p class="mx-auto mt-3 max-w-xl text-lg font-medium">Pick a single service, a package or hourly help. The price depends on the steps and apps involved.</p>
+	</div>
+
+	<ul class="mt-10 grid gap-5 sm:mt-14 sm:grid-cols-2 lg:grid-cols-4">
+		{services.map((s) => (
+			<li class="lift flex flex-col">
+				<div class="relative overflow-hidden rounded-t-3xl"><Picture name={s.picture} sample={s.sample} alt={s.title} sizes="(min-width: 1024px) 260px, 90vw" class="aspect-[4/3] w-full object-cover" /></div>
+				<div class="relative -mt-6 flex flex-1 flex-col rounded-3xl card p-5">
+					<h3 class="text-xl">{s.title}</h3>
+					<p class="mt-2 mb-4">{s.text}</p>
+					<p class="mt-auto font-semibold">{s.from ? `From ${s.from}` : quote}</p>
+				</div>
+			</li>
+		))}
+	</ul>
+
+	<h3 class="reveal mt-16 text-center text-2xl uppercase sm:text-3xl">Packages</h3>
+	<div class="mt-8 grid items-stretch gap-5 lg:grid-cols-3">
+		{packages.map((p) => (
+			<div class="lift rounded-3xl border-2 border-accent bg-card p-6">
+				<h4 class="text-xl">{p.name}</h4>
+				<p class="mt-1 text-lg font-semibold">{p.price || quote}</p>
+				<ul class="mt-4 list-disc space-y-1.5 pl-5">{p.includes.map((x) => <li>{x}</li>)}</ul>
+			</div>
+		))}
+	</div>
+	<p class="reveal mt-8 text-center text-lg"><strong>Hourly help:</strong> {hourlyRate ? `${hourlyRate} an hour` : quote}. For small fixes and tasks that don't fit a package.</p>
+</section>

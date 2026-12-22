@@ -1,101 +1,50 @@
 ---
+import PillBar from './PillBar.astro';
 import { site } from '../data/site';
 
-const endpoint = import.meta.env.PUBLIC_CONTACT_WEBHOOK_URL ?? '';
+const ways = [
+	{ big: 'Email', small: site.email, icon: 'mail', href: `mailto:${site.email}` },
+	site.booking && { big: 'Book a Call', small: 'Choose a time', icon: 'calendar', href: site.booking },
+	site.linkedin && { big: 'LinkedIn', small: 'See my profile', icon: 'person', href: site.linkedin },
+	{ big: 'Based in', small: site.location, icon: 'pin' },
+].filter((w) => !!w);
+
+const field = 'mt-1 block w-full rounded-lg border border-accent bg-page px-3.5 py-2.5 text-base';
 ---
 
-<section id="contact" class="section">
-  <div class="container-page">
-    <div class="card reveal relative overflow-hidden p-8 md:p-14">
-      <div class="hero-glow hero-glow--blue" aria-hidden="true"></div>
-      <div class="relative grid gap-12 lg:grid-cols-2">
-        <div>
-          <p class="eyebrow">07 // Contact</p>
-          <h2 class="mt-4 text-3xl font-bold tracking-tight text-balance md:text-4xl">
-            Have a task you never want to do again? <span class="text-accent">Let's automate it.</span>
-          </h2>
-          <p class="mt-5 text-lg text-muted">
-            Tell me what eats your time. I'll reply with how I'd automate it.
-          </p>
-          <div class="mt-8 flex flex-wrap gap-3">
-            {
-              site.bookingUrl && (
-                <a href={site.bookingUrl} class="btn btn-primary group">
-                  Book a free 20-minute call <span class="arrow">→</span>
-                </a>
-              )
-            }
-            {site.email && <a href={`mailto:${site.email}`} class="btn btn-ghost">{site.email}</a>}
-          </div>
-        </div>
+<section id="contact" class="wrap pb-16 sm:pb-24">
+	<div class="grid border-t-2 border-accent pt-16 sm:pt-24 items-center gap-12 lg:grid-cols-[1.2fr_1fr] lg:gap-20">
+		<div class="reveal">
+			<h2 class="text-4xl sm:text-5xl">Which task would you like to stop doing by hand?</h2>
+			<p class="mt-5 max-w-lg text-lg italic">Tell me how you do it today, which apps you use and how often it needs doing. Hiring? Send me the details of the role.</p>
+			<p class="mt-5 text-xl font-bold uppercase">Let's automate it.</p>
+		</div>
 
-        <form id="contact-form" class="space-y-4" data-endpoint={endpoint} data-email={site.email} novalidate>
-          <div>
-            <label for="cf-name" class="mb-1.5 block text-sm font-medium">Name</label>
-            <input id="cf-name" name="name" class="field" autocomplete="name" required />
-          </div>
-          <div>
-            <label for="cf-email" class="mb-1.5 block text-sm font-medium">Email</label>
-            <input id="cf-email" name="email" type="email" class="field" autocomplete="email" required />
-          </div>
-          <div>
-            <label for="cf-task" class="mb-1.5 block text-sm font-medium">What task would you like to automate?</label>
-            <textarea id="cf-task" name="task" rows="4" class="field resize-y" placeholder="e.g. Posting our new products to Facebook every day" required></textarea>
-          </div>
-          <div class="hidden" aria-hidden="true">
-            <label for="cf-company">Company</label>
-            <input id="cf-company" name="company" tabindex="-1" autocomplete="off" />
-          </div>
-          <button type="submit" class="btn btn-primary w-full justify-center">Send message</button>
-          <p id="cf-status" class="min-h-5 text-sm text-muted" role="status"></p>
-        </form>
-      </div>
-    </div>
-  </div>
+		<form id="contact-form" action={`mailto:${site.email}`} method="post" enctype="text/plain" class="lift rounded-3xl border-2 border-accent bg-card p-6 sm:p-8">
+			<h3 class="text-2xl">Contact Form</h3>
+			<div class="mt-5 space-y-4 font-medium">
+				<label class="block">Name<input class={field} type="text" name="Name" autocomplete="name" required /></label>
+				<label class="block">Email address<input class={field} type="email" name="Email" autocomplete="email" required /></label>
+				<label class="block">Facebook or LinkedIn (optional)<input class={field} type="text" name="Profile" /></label>
+				<label class="block">Leave a message<textarea class={field} name="Message" rows="4" required></textarea></label>
+			</div>
+			<button type="submit" class="pill mt-6 min-h-12 w-full cursor-pointer">Write the Email</button>
+			<p class="mt-3 text-sm text-small">This opens your email app with the message filled in. Nothing is sent until you press send there.</p>
+		</form>
+	</div>
+
+	<h3 class="reveal mt-20 text-center text-2xl uppercase sm:text-3xl">More ways to connect</h3>
+	<div class="lift mt-8"><PillBar items={ways} /></div>
 </section>
 
 <script>
-  const form = document.getElementById('contact-form') as HTMLFormElement | null;
-  const status = document.getElementById('cf-status');
-
-  form?.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    if (!status) return;
-    if (!form.checkValidity()) {
-      status.textContent = 'Please fill in your name, a valid email and the task.';
-      return;
-    }
-
-    const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
-    if (data.company) return; // spam trap
-
-    const endpoint = form.dataset.endpoint;
-    const email = form.dataset.email;
-
-    if (!endpoint) {
-      if (email) {
-        const body = encodeURIComponent(`${data.task}\n\n${data.name} (${data.email})`);
-        window.location.href = `mailto:${email}?subject=${encodeURIComponent('Automation enquiry')}&body=${body}`;
-      } else {
-        status.textContent = 'The contact form is not connected yet.';
-      }
-      return;
-    }
-
-    status.textContent = 'Sending…';
-    try {
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: data.name, email: data.email, task: data.task, source: 'portfolio' }),
-      });
-      if (!res.ok) throw new Error(String(res.status));
-      form.reset();
-      status.textContent = "Thanks! Your message is in. I'll get back to you soon.";
-    } catch {
-      status.textContent = email
-        ? `Something went wrong. Please email me at ${email}.`
-        : 'Something went wrong. Please try again in a moment.';
-    }
-  });
+	// The site has no server, so the form fills in an email for the visitor to send.
+	const form = document.querySelector<HTMLFormElement>('#contact-form');
+	form?.addEventListener('submit', (e) => {
+		e.preventDefault();
+		const data = new FormData(form);
+		const get = (key: string) => String(data.get(key) ?? '').trim();
+		const body = [get('Message'), '', get('Name'), get('Email'), get('Profile')].join('\n').trim();
+		window.location.href = `${form.getAttribute('action')}?subject=${encodeURIComponent(`Website message from ${get('Name')}`)}&body=${encodeURIComponent(body)}`;
+	});
 </script>

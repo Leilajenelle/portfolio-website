@@ -1,531 +1,367 @@
-@import 'tailwindcss';
-@import '@fontsource-variable/plus-jakarta-sans';
-@import '@fontsource-variable/jetbrains-mono';
-
-/* Dark is the default theme; [data-theme='light'] on <html> switches to light. */
-:root {
-  color-scheme: dark;
-  --bg: #0b1020;
-  --surface: #111831;
-  --surface-2: #172142;
-  --line: rgb(232 236 244 / 0.1);
-  --line-strong: rgb(232 236 244 / 0.2);
-  --text: #e8ecf4;
-  --muted: #9aa4b8;
-  --accent: #4f7cff;
-  --accent-soft: rgb(79 124 255 / 0.15);
-  --warm: #ff7a59;
-  --warm-soft: rgb(255 122 89 / 0.15);
-  --good: #34d399;
-  --dot: rgb(232 236 244 / 0.055);
-}
-
-[data-theme='light'] {
-  color-scheme: light;
-  --bg: #f6f7fb;
-  --surface: #ffffff;
-  --surface-2: #eef1f8;
-  --line: rgb(11 16 32 / 0.09);
-  --line-strong: rgb(11 16 32 / 0.18);
-  --text: #0b1020;
-  --muted: #566176;
-  --accent: #3a5ff0;
-  --accent-soft: rgb(58 95 240 / 0.1);
-  --warm: #e5603d;
-  --warm-soft: rgb(229 96 61 / 0.12);
-  --good: #059669;
-  --dot: rgb(11 16 32 / 0.06);
-}
+@import "tailwindcss";
 
 @theme inline {
-  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, monospace;
-  --color-bg: var(--bg);
-  --color-surface: var(--surface);
-  --color-surface-2: var(--surface-2);
-  --color-line: var(--line);
-  --color-line-strong: var(--line-strong);
-  --color-ink: var(--text);
-  --color-muted: var(--muted);
-  --color-accent: var(--accent);
-  --color-accent-soft: var(--accent-soft);
-  --color-warm: var(--warm);
-  --color-warm-soft: var(--warm-soft);
+  --font-display: var(--font-poppins);
+  --font-sans: var(--font-inter);
 }
 
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 5rem;
+@theme {
+  /* THE SITE'S COLORS. Change one here and it changes everywhere.
+     (The browser tab icon and the sample drawings are picture files,
+     so they keep their own colors.) */
+  --color-page: #fbf5ea; /* page background */
+  --color-card: #f0e4d0; /* cards and alternate sections */
+  --color-main: #3b2417; /* headings and main text */
+  --color-button: #5c3a26; /* buttons and the active menu item */
+  --color-button-text: #fbf5ea; /* words on buttons */
+  --color-button-hover: #3b2417; /* buttons under the mouse */
+  --color-small: #7a5c48; /* smaller text */
+  --color-accent: #c08a5b; /* lines, icons and shapes, never small text */
+
+  --shadow-soft: 0 16px 36px color-mix(in srgb, var(--color-main) 20%, transparent);
 }
 
-body {
-  background-color: var(--bg);
-  background-image: radial-gradient(var(--dot) 1px, transparent 1px);
-  background-size: 24px 24px;
-  color: var(--text);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
-  transition: background-color 0.25s ease, color 0.25s ease;
-}
-
-::selection {
-  background: var(--accent);
-  color: #fff;
-}
-
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-  border-radius: 6px;
-}
-
-/* ---------- Layout ---------- */
-.container-page {
-  margin-inline: auto;
-  width: 100%;
-  max-width: 1100px;
-  padding-inline: 1.5rem;
-}
-@media (min-width: 768px) {
-  .container-page {
-    padding-inline: 2rem;
-  }
-}
-.section {
-  padding-block: 6rem;
-}
-@media (min-width: 768px) {
-  .section {
-    padding-block: 8rem;
-  }
-}
-.eyebrow {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
-  color: var(--accent);
-}
-.skip-link {
-  position: absolute;
-  left: -9999px;
-}
-.skip-link:focus {
-  left: 1rem;
-  top: 1rem;
-  z-index: 100;
-  background: var(--accent);
-  color: #fff;
-  padding: 0.5rem 1rem;
-  border-radius: 0.5rem;
-}
-
-/* ---------- Buttons & small parts ---------- */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  border-radius: 999px;
-  padding: 0.8rem 1.35rem;
-  font-size: 0.95rem;
-  font-weight: 600;
-  border: 1px solid transparent;
-  transition: transform 0.15s ease, filter 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
-}
-.btn:hover {
-  transform: translateY(-1px);
-}
-.btn-primary {
-  background: var(--accent);
-  color: #fff;
-  box-shadow: 0 10px 28px -12px var(--accent);
-}
-.btn-primary:hover {
-  filter: brightness(1.1);
-}
-.btn-ghost {
-  border-color: var(--line-strong);
-  color: var(--text);
-}
-.btn-ghost:hover {
-  border-color: var(--accent);
-}
-.btn-sm {
-  padding: 0.5rem 1rem;
-  font-size: 0.85rem;
-}
-.btn[aria-disabled='true'] {
-  opacity: 0.5;
-  pointer-events: none;
-}
-.icon-btn {
-  display: inline-grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  color: var(--muted);
-  transition: color 0.15s, border-color 0.15s;
-}
-.icon-btn:hover {
-  color: var(--text);
-  border-color: var(--line-strong);
-}
-.chip {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  padding: 0.3rem 0.65rem;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  color: var(--muted);
-}
-.nav-link {
-  transition: color 0.15s;
-}
-.nav-link:hover {
-  color: var(--text);
-}
-.logo-dot {
-  width: 0.7rem;
-  height: 0.7rem;
-  border-radius: 0.25rem;
-  background: var(--accent);
-  box-shadow: 0.35rem 0.35rem 0 -0.05rem var(--warm);
-}
-.status-dot {
-  display: inline-block;
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 999px;
-  background: var(--good);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--good) 20%, transparent);
-  margin-right: 0.6rem;
-  vertical-align: 0.05em;
-}
-.arrow {
-  display: inline-block;
-  transition: transform 0.2s ease;
-}
-.group:hover .arrow {
-  transform: translateX(4px);
-}
-
-/* Theme toggle icons */
-.icon-moon {
-  display: none;
-}
-[data-theme='light'] .icon-sun {
-  display: none;
-}
-[data-theme='light'] .icon-moon {
-  display: block;
-}
-
-/* ---------- Cards ---------- */
-.card {
-  border-radius: 1.25rem;
-  border: 1px solid var(--line);
-  background: var(--surface);
-}
-.card-hover {
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
-}
-.card-hover:hover {
-  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
-  box-shadow: 0 24px 60px -30px var(--accent);
-  transform: translateY(-2px);
-}
-.card-dashed {
-  border-style: dashed;
-  background: transparent;
-}
-.check-list li {
-  position: relative;
-  padding-left: 1.6rem;
-  margin-top: 0.6rem;
-  font-size: 0.93rem;
-}
-.check-list li::before {
-  content: '✓';
-  position: absolute;
-  left: 0;
-  color: var(--accent);
-  font-family: var(--font-mono);
-}
-
-/* ---------- Hero ---------- */
-.hero-glow {
-  position: absolute;
-  pointer-events: none;
-  border-radius: 999px;
-  filter: blur(40px);
-}
-.hero-glow--blue {
-  width: 38rem;
-  height: 38rem;
-  right: -10rem;
-  top: -12rem;
-  background: radial-gradient(circle, var(--accent-soft), transparent 65%);
-}
-.hero-glow--warm {
-  width: 22rem;
-  height: 22rem;
-  right: 18rem;
-  top: 16rem;
-  background: radial-gradient(circle, var(--warm-soft), transparent 65%);
-}
-
-/* Animated wires: a bright pulse runs along each connection */
-.wire-y {
-  width: 2px;
-  height: 1.6rem;
-  margin-left: 1.75rem;
-  background:
-    linear-gradient(180deg, transparent, var(--accent), transparent) no-repeat,
-    var(--line-strong);
-  background-size: 100% 45%, 100% 100%;
-  animation: wire-y 2.2s linear infinite;
-  animation-delay: var(--d, 0s);
-}
-@keyframes wire-y {
-  from {
-    background-position: 0 -80%, 0 0;
-  }
-  to {
-    background-position: 0 180%, 0 0;
-  }
-}
-
-/* Mini flow on project cards */
-.mini-flow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  row-gap: 0.5rem;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--muted);
-}
-.mini-flow li {
-  position: relative;
-  padding: 0.3rem 0.55rem;
-  border: 1px solid var(--line);
-  border-radius: 0.5rem;
-  background: var(--bg);
-}
-.mini-flow li + li {
-  margin-left: 1.3rem;
-}
-.mini-flow li + li::before {
-  content: '→';
-  position: absolute;
-  left: -1.1rem;
-  color: var(--muted);
-  opacity: 0.6;
-}
-.mini-flow li.ai,
-.flow-node.ai {
-  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
-  color: var(--accent);
-  background: var(--accent-soft);
-}
-
-/* Full flow on project pages */
-.flow {
-  display: flex;
-  align-items: stretch;
-  overflow-x: auto;
-  padding: 1.75rem;
-  scrollbar-width: thin;
-}
-.flow-step {
-  display: flex;
-  align-items: stretch;
-  flex: 1 1 0;
-  min-width: 8.5rem;
-}
-.flow-step:not(:first-child) {
-  flex: 1 1 1.75rem; /* the wire's width, so every node ends up the same size */
-  min-width: 10.25rem;
-}
-.flow-step:not(:first-child)::before {
-  content: '';
-  flex: 0 0 1.75rem;
-  align-self: center;
-  width: 1.75rem;
-  height: 2px;
-  background:
-    linear-gradient(90deg, transparent, var(--accent), transparent) no-repeat,
-    var(--line-strong);
-  background-size: 45% 100%, 100% 100%;
-  animation: wire-x 2.2s linear infinite;
-}
-@keyframes wire-x {
-  from {
-    background-position: -80% 0, 0 0;
-  }
-  to {
-    background-position: 180% 0, 0 0;
-  }
-}
-.flow-node {
-  flex: 1;
-  min-width: 0;
-  border: 1px solid var(--line-strong);
-  border-radius: 0.9rem;
-  background: var(--bg);
-  padding: 0.85rem 1rem;
-}
-
-/* Currency toggle */
-.currency-toggle {
-  display: inline-flex;
-  padding: 0.25rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-}
-.currency-toggle button {
-  padding: 0.4rem 0.9rem;
-  border-radius: 999px;
-  color: var(--muted);
-  cursor: pointer;
-  transition: background-color 0.15s, color 0.15s;
-}
-.currency-toggle button[aria-pressed='true'] {
-  background: var(--accent);
-  color: #fff;
-}
-[data-currency='php'] .price-usd,
-[data-currency='usd'] .price-php {
-  display: none;
-}
-
-/* Form */
-.field {
-  width: 100%;
-  border-radius: 0.75rem;
-  border: 1px solid var(--line-strong);
-  background: var(--bg);
-  padding: 0.75rem 1rem;
-  color: var(--text);
-  transition: border-color 0.15s;
-}
-.field::placeholder {
-  color: var(--muted);
-  opacity: 0.7;
-}
-.field:focus {
-  outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
-}
-
-/* ---------- Long-form text (case studies and notes) ---------- */
-.prose {
-  color: var(--muted);
-  font-size: 1.0625rem;
-  line-height: 1.8;
-}
-.prose > :first-child {
-  margin-top: 0;
-}
-.prose h2 {
-  color: var(--text);
-  font-size: 1.5rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  margin: 2.75rem 0 1rem;
-}
-.prose h3 {
-  color: var(--text);
-  font-size: 1.15rem;
-  font-weight: 600;
-  margin: 2rem 0 0.75rem;
-}
-.prose p,
-.prose ul,
-.prose ol {
-  margin: 1rem 0;
-}
-.prose ul {
-  list-style: disc;
-  padding-left: 1.25rem;
-}
-.prose ol {
-  list-style: decimal;
-  padding-left: 1.4rem;
-}
-.prose li {
-  margin: 0.45rem 0;
-  padding-left: 0.25rem;
-}
-.prose li::marker {
-  color: var(--accent);
-}
-.prose strong {
-  color: var(--text);
-  font-weight: 600;
-}
-.prose a {
-  color: var(--accent);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.prose code {
-  font-family: var(--font-mono);
-  font-size: 0.88em;
-  background: var(--surface-2);
-  color: var(--text);
-  padding: 0.15em 0.4em;
-  border-radius: 0.375rem;
-}
-.prose pre {
-  background: var(--surface) !important;
-  border: 1px solid var(--line);
-  border-radius: 0.9rem;
-  padding: 1rem 1.25rem;
-  overflow-x: auto;
-  font-size: 0.85rem;
-  line-height: 1.6;
-}
-.prose pre code {
-  background: none;
-  padding: 0;
-}
-.prose blockquote {
-  border-left: 2px solid var(--warm);
-  padding-left: 1rem;
-  color: var(--text);
-}
-
-/* ---------- Motion ---------- */
-.js .reveal {
-  opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 0.6s ease, transform 0.6s ease;
-}
-.js .reveal.is-visible {
-  opacity: 1;
-  transform: none;
-}
-@media (prefers-reduced-motion: reduce) {
+@layer base {
+  /* Same height as the bar at the top, so sections don't hide under it. */
   html {
-    scroll-behavior: auto;
+    scroll-padding-top: 4.25rem;
+
+    @media (width >= 48rem) {
+      scroll-padding-top: 2.75rem;
+    }
   }
-  .js .reveal {
+
+  body {
+    @apply bg-page font-sans leading-relaxed text-main antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display leading-tight font-bold text-balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-button);
+    outline-offset: 3px;
+  }
+}
+
+@utility wrap {
+  @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+}
+
+/* Rounded button. */
+@utility pill {
+  @apply inline-flex min-h-11 items-center justify-center rounded-full bg-button px-5 text-center font-semibold text-button-text transition-colors hover:bg-button-hover;
+}
+
+/* Fonts for the first section only: Asul for the big words, Hanken Grotesk for the rest. */
+.hero {
+  font-family: var(--font-hanken);
+}
+
+.hero-title {
+  display: inline-block;
+  font-family: var(--font-asul);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: scaleX(0.82);
+  transform-origin: 0 50%;
+}
+
+.hero .pill {
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+@utility section-title {
+  @apply text-3xl tracking-wide uppercase sm:text-[2.6rem];
+}
+
+/* Cards. The thin line keeps them visible on alternate sections, which share their color.
+   It is an outline, so it takes up no room. */
+@utility card {
+  @apply bg-card text-main;
+  outline: 1px solid var(--color-accent);
+  outline-offset: -1px;
+}
+
+/* Tabs at the top. The section you are in is filled in. */
+.tabs {
+  scrollbar-width: none;
+  scroll-padding-inline: 1rem;
+}
+
+/* The tabs look slim but stay easy to tap: the touch area is a little taller. */
+.tab::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+
+.tab:not([aria-current], :hover) {
+  background: var(--color-card);
+  color: var(--color-main);
+}
+
+/* Links and buttons grow slightly under the mouse, and shrink a touch when pressed. */
+@media (prefers-reduced-motion: no-preference) {
+  a,
+  button {
+    --zoom: 1.15;
+    transition:
+      scale 0.2s ease-out,
+      background-color 0.2s;
+  }
+
+  /* Wide ones need less, or they grow past the edges. */
+  button.w-full {
+    --zoom: 1.05;
+  }
+
+  /* The posts in Project Works: the picture zooms inside its frame instead, so the frame stays put. */
+  button.post-open {
+    --zoom: 1;
+  }
+
+  /* Text on the left grows to the right. */
+  .zoom-left {
+    transform-origin: 0 50%;
+  }
+
+  @media (hover: hover) {
+    :is(a, button):hover {
+      z-index: 1;
+      scale: var(--zoom);
+    }
+  }
+
+  :is(a, button):focus-visible {
+    scale: var(--zoom);
+  }
+
+  :is(a, button):active {
+    scale: 0.97;
+  }
+}
+
+/* Row of phones that slides sideways. */
+.slider {
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+/* ---------- Motion ----------
+   Everything is visible and complete without it. Visitors who turn
+   motion off on their device see the finished state straight away. */
+
+@keyframes sharpen {
+  from {
+    opacity: 0;
+    filter: blur(14px);
+    transform: translateY(1rem);
+  }
+}
+
+/* Headings and cards coming onto the screen. */
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(60px) scale(0.92);
+  }
+}
+
+/* The hero picture going off the top of the screen. */
+@keyframes leave {
+  to {
+    opacity: 0.3;
+    transform: scale(0.85) rotate(4deg);
+  }
+}
+
+/* Columns in the bar under the photo: uncovered from the left, later covered from the left. */
+@keyframes wipe-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes wipe-out {
+  from {
+    clip-path: inset(0);
+  }
+  to {
+    clip-path: inset(0 0 0 100%);
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  html,
+  .tabs,
+  .slider {
+    scroll-behavior: smooth;
+  }
+
+  /* On load, one after another. --i sets the order. */
+  .rise {
+    animation: sharpen 0.8s ease-out both;
+    animation-delay: calc(var(--i, 0) * 0.14s);
+  }
+
+  .wipe-in {
+    animation: wipe-in 0.7s ease-in-out both;
+    animation-delay: calc(0.6s + var(--i, 0) * 0.25s);
+  }
+
+  /* Tied to the scroll position: forward going down, in reverse going up.
+     Other browsers skip this and show everything normally.
+     Keep these as separate lines: the build merges the short form into
+     something Chrome ignores. An overflow-hidden parent also stops them
+     from working, so use overflow-clip there. */
+  @supports (animation-timeline: view()) {
+    .reveal,
+    .lift,
+    .leave {
+      animation-name: enter;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      /* Done once 90% is showing, or 18rem of it, so tall cards on phones
+         are never left half faded. */
+      animation-range: entry 0% entry min(90%, 18rem);
+    }
+
+    .leave {
+      animation-name: leave;
+      animation-range: exit 0% exit 100%;
+    }
+
+    /* Wiped out just before the column slides under the bar at the top. */
+    .wipe-out {
+      animation-name: wipe-out;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view(block 4.25rem 0px);
+      animation-range: exit calc(-11rem + var(--i, 0) * 2rem) exit calc(-4rem + var(--i, 0) * 2rem);
+    }
+
+    /* On phones the bar starts below the screen, so it wipes in on scroll. */
+    @media (width < 48rem) {
+      .wipe-in {
+        animation-duration: auto;
+        animation-delay: 0s;
+        animation-timing-function: linear;
+        animation-timeline: view();
+        animation-range: entry 50% entry calc(100% + 7rem);
+      }
+    }
+  }
+}
+
+/* ---------- ID badge on a lanyard ----------
+   src/scripts/lanyard.ts makes it swing. --strap sets the strap's length
+   (set it on the badge itself; 3.25rem if it isn't set). */
+.lanyard {
+  position: relative;
+}
+
+/* While it can drop in, anything above the badge's top edge is cut off: the strap seems to come
+   down from the edge of the section and always looks attached to it. */
+.lanyard.is-dropping {
+  clip-path: inset(0 -100vw -100vh);
+}
+
+/* Hidden until it drops in. Shows anyway after 2 seconds if the movement can't run. */
+.lanyard[data-wait] {
+  opacity: 0;
+  animation: lanyard-show 0s 2s forwards;
+}
+
+@keyframes lanyard-show {
+  to {
     opacity: 1;
-    transform: none;
-    transition: none;
   }
-  .wire-y,
-  .flow-step::before {
-    animation: none;
+}
+
+/* The strap and the card turn around the top of the strap. */
+.lanyard-arm {
+  transform-origin: 50% 0;
+}
+
+/* Chocolate strap with stitched edges. On phones it fades in from above. */
+.lanyard-strap {
+  width: 2rem;
+  height: var(--strap, 3.25rem);
+  transform-origin: 50% 0;
+  margin-inline: auto;
+  background:
+    repeating-linear-gradient(to bottom, var(--color-accent) 0 6px, transparent 6px 11px) left 4px top 0 / 1.5px 100% no-repeat,
+    repeating-linear-gradient(to bottom, var(--color-accent) 0 6px, transparent 6px 11px) right 4px top 0 / 1.5px 100% no-repeat,
+    var(--color-button);
+  mask-image: linear-gradient(to bottom, transparent, black 60%);
+
+  @media (width >= 48rem) {
+    mask-image: none;
   }
-  .btn:hover,
-  .card-hover:hover {
-    transform: none;
+}
+
+/* The card also turns a little on its own, around the clip. */
+.lanyard-card {
+  position: relative;
+  margin-top: 0.6rem;
+  transform-origin: 50% -0.6rem;
+  cursor: grab;
+  touch-action: pan-y; /* up and down still scrolls the page on phones */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+
+  & img {
+    pointer-events: none;
+    -webkit-user-drag: none;
+  }
+
+  & a {
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    cursor: auto;
+  }
+}
+
+.lanyard.is-dragging .lanyard-card {
+  cursor: grabbing;
+}
+
+/* Small metal clip joining the strap to the card. */
+.lanyard-clip {
+  position: absolute;
+  top: -1.15rem;
+  left: 50%;
+  z-index: 1;
+  width: 2.6rem;
+  height: 1.7rem;
+  translate: -50% 0;
+  border-radius: 0.55rem;
+  background: linear-gradient(to bottom, #eee9e1, #b9b1a6 55%, #8f877c);
+  box-shadow:
+    0 2px 4px color-mix(in srgb, var(--color-main) 30%, transparent),
+    inset 0 1px 0 #f7f3ec;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0.42rem 0.5rem;
+    border-radius: 0.3rem;
+    background: var(--color-button);
+    box-shadow: inset 0 1px 2px color-mix(in srgb, var(--color-main) 60%, transparent);
   }
 }

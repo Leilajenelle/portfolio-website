@@ -1,0 +1,43 @@
+---
+import Phone from './Phone.astro';
+
+interface Props {
+	title: string;
+	name: string;
+	alt: string;
+}
+
+const { title, name, alt } = Astro.props;
+const arrow = 'grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-button text-button-text transition-colors hover:bg-button-hover';
+---
+
+<div class="lift" data-slider>
+	<div class="flex items-center justify-between gap-4">
+		<h3 class="text-xl">{title}</h3>
+		<div class="flex gap-2">
+			<button type="button" class={arrow} data-step="-1" aria-label={`Previous ${title}`}><svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6" /></svg></button>
+			<button type="button" class={arrow} data-step="1" aria-label={`Next ${title}`}><svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6" /></svg></button>
+		</div>
+	</div>
+	<ul class="slider mt-4 flex gap-4 overflow-x-auto sm:gap-6" tabindex="0" aria-label={title}>
+		{[1, 2, 3, 4, 5].map((n) => (
+			<li class="w-[calc((100%-1rem)/2)] shrink-0 snap-start sm:w-[calc((100%-3rem)/3)]"><Phone name={`${name}-${n}`} sample={`${name}-${n}`} alt={`${alt} ${n}`} sizes="200px" /></li>
+		))}
+	</ul>
+</div>
+
+<script>
+	document.querySelectorAll<HTMLElement>('[data-slider]').forEach((slider) => {
+		const row = slider.querySelector<HTMLElement>('.slider')!;
+		slider.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((button) =>
+			button.addEventListener('click', () => {
+				const step = Number(button.dataset.step);
+				const end = row.scrollWidth - row.clientWidth;
+				// Wrap around at either end.
+				if (step > 0 && row.scrollLeft >= end - 4) row.scrollTo({ left: 0 });
+				else if (step < 0 && row.scrollLeft <= 4) row.scrollTo({ left: end });
+				else row.scrollBy({ left: step * (row.firstElementChild!.getBoundingClientRect().width + 16) });
+			})
+		);
+	});
+</script>

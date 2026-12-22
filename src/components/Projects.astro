@@ -1,0 +1,452 @@
+---
+import { getImage } from 'astro:assets';
+import Picture from './Picture.astro';
+import Slider from './Slider.astro';
+import { projects, works } from '../data/site';
+import { findImage, findLogo } from '../data/images';
+
+// A tool's logo file name: its name in small letters with dashes, e.g. "Google Sheets" → google-sheets.
+const logoOf = (tool: string) => findLogo(tool.toLowerCase().replace(/\s+/g, '-'));
+
+// For a project marked "whole": the full-size picture that opens when it's clicked.
+const big = async (name: string) => {
+	const real = findImage(name);
+	return real ? (await getImage({ src: real, width: real.width, format: 'webp', quality: 92 })).src : undefined;
+};
+const tool = 'grid size-9 cursor-pointer place-items-center rounded-full transition-colors hover:bg-card';
+const cards = await Promise.all(projects.map(async (p) => ({ ...p, full: 'whole' in p && p.whole ? await big(p.picture) : undefined })));
+// The 8 posts: a sharp copy (up to 1600px wide) that opens bigger when one is clicked, in the same
+// viewer as the project pictures. Samples don't open.
+const posts = await Promise.all(
+	works.map(async (alt, i) => {
+		const name = `work-${i + 1}`;
+		const real = findImage(name);
+		const full = real ? (await getImage({ src: real, width: Math.min(real.width, 1600), format: 'webp', quality: 90 })).src : undefined;
+		return { n: i + 1, name, alt: alt || `Social media post ${i + 1}`, full };
+	})
+);
+---
+
+<section id="projects">
+	<div class="bg-card pt-10 pb-16 sm:pt-14 sm:pb-24">
+		<div class="wrap">
+			<h2 class="reveal text-center text-3xl sm:text-[2.6rem]">Selected Automation Projects</h2>
+			<!-- Side by side on computers, all three the same size, with "Result | Outcome" lined up at the bottom.
+			     Stacked on phones and tablets, each card is only as tall as what's in it. -->
+			<div class="project-cards mt-6 grid gap-6 sm:mt-8 lg:auto-rows-fr lg:grid-cols-3">
+				{cards.map((p) => (
+					<article class="lift card flex flex-col rounded-3xl p-5 sm:p-6">
+						<h3 class="text-xl">{p.title}</h3>
+						<p>{p.client}</p>
+						{p.full ? (
+							<button type="button" class="group relative mt-4 block aspect-[12/5] w-full cursor-zoom-in overflow-hidden rounded-2xl bg-[#171717]" data-open-full={p.full} data-alt={`${p.title} workflow`} aria-label={`Open the ${p.title} picture bigger`}>
+								<Picture name={p.picture} sample={p.sample} alt={`${p.title} workflow`} sizes="(min-width: 1024px) 320px, 88vw" widths={[600, 1000, 1600]} class="size-full object-contain transition-transform duration-300 group-hover:scale-[1.03]" />
+								<span aria-hidden="true" class="absolute right-2 bottom-2 flex items-center gap-1 rounded-full bg-page/90 px-2.5 py-1 text-[0.7rem] font-semibold text-main shadow-sm">
+									<svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" /></svg>
+									Click to enlarge
+								</span>
+							</button>
+						) : (
+							<div class="relative mt-4 overflow-hidden rounded-2xl">
+								<Picture name={p.picture} sample={p.sample} alt={p.title} sizes="(min-width: 1024px) 320px, 88vw" class="aspect-square w-full object-cover sm:max-lg:aspect-video" />
+							</div>
+						)}
+						{/* The steps stay hidden until the "Process" button is clicked; clicking it again hides them. */}
+						<details class="process mt-5">
+							<summary class="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-full bg-button px-4 py-1.5 text-sm font-semibold text-button-text transition-[background-color,scale] duration-200 select-none hover:bg-button-hover [&::-webkit-details-marker]:hidden">
+								Process
+								<svg viewBox="0 0 24 24" class="process-arrow size-4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+							</summary>
+							{/* Steps written as [bold start, explanation] are numbered; plain ones stay as bullet points. */}
+							{Array.isArray(p.how[0]) ? (
+								<ol class="mt-3 list-decimal space-y-1.5 pl-5 marker:font-semibold">
+									{p.how.map((h) => (
+										<li>
+											<strong>{h[0]}</strong> {h[1] && <span class="text-small">{h[1]}</span>}
+											{/* Choices under a step: the part before the colon in semi-bold. */}
+											{Array.isArray(h[2]) && (
+												<ul class="mt-1 list-disc space-y-0.5 pl-5">
+													{h[2].map((c: string) => {
+														const [label, ...rest] = c.split(':');
+														return <li>{rest.length ? <Fragment><span class="font-semibold">{label}:</span><span class="text-small">{rest.join(':')}</span></Fragment> : <span class="text-small">{c}</span>}</li>;
+													})}
+												</ul>
+											)}
+										</li>
+									))}
+								</ol>
+							) : (
+								<ul class="mt-3 list-disc space-y-1 pl-5">{p.how.map((h) => <li>{h}</li>)}</ul>
+							)}
+						</details>
+						<h4 class="mt-4">Apps used</h4>
+						<ul class="mt-2 flex flex-wrap gap-1.5" aria-label={`Apps used for ${p.title}`}>
+							{p.tools.map((t) => {
+								const logo = logoOf(t);
+								return (
+									<li class="flex items-center gap-1.5 rounded-full border border-accent bg-page px-2.5 py-1 text-sm font-medium">
+										{logo && <img src={logo} alt="" width="16" height="16" class="size-4 object-contain" />}
+										{t}
+									</li>
+								);
+							})}
+						</ul>
+						<h4 class="pt-4 lg:mt-auto">Result | Outcome</h4>
+						{Array.isArray(p.result) ? (
+							<div class="mt-1.5 space-y-2 text-justify hyphens-none">{p.result.map((r, i) => <p class:list={[i === 0 && 'font-semibold']}>{r}</p>)}</div>
+						) : (
+							<p class="mt-1.5 text-justify hyphens-none">{p.result}</p>
+						)}
+					</article>
+				))}
+			</div>
+			<p class="reveal mt-16 text-center text-sm text-small italic">Note: These projects are some of my best work.</p>
+		</div>
+	</div>
+
+	<div class="wrap grid gap-14 py-16 sm:py-24 lg:grid-cols-[1fr_1.35fr] lg:gap-20">
+		<!-- Each post shows whole: one that isn't square gets plain cream space beside it instead of being cut. -->
+		<ul class="order-2 grid grid-cols-2 gap-4 self-start sm:gap-6 lg:order-1">
+			{posts.map(({ n, name, alt, full }) => (
+				<li class="lift rounded-lg border border-accent bg-card p-2">
+					<p aria-hidden="true" class="mb-2 flex items-center gap-1.5"><span class="size-3.5 rounded-full bg-accent" /><span class="h-1.5 w-1/2 rounded-full bg-accent/35" /></p>
+					{full ? (
+						<button type="button" class="post-open group relative block w-full cursor-zoom-in overflow-hidden" data-open-full={full} data-alt={alt} data-no-magnify aria-label={`Open bigger: ${alt}`}>
+							<Picture name={name} sample={name} alt={alt} sizes="220px" class="aspect-square w-full bg-page object-contain transition-transform duration-300 group-hover:scale-[1.04]" />
+							<span aria-hidden="true" class="absolute right-1.5 bottom-1.5 grid size-7 place-items-center rounded-full bg-page/90 text-main shadow-sm">
+								<svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" /></svg>
+							</span>
+						</button>
+					) : (
+						<div class="relative"><Picture name={name} sample={name} alt={alt} sizes="220px" class="aspect-square w-full bg-page object-contain" tagClass="right-1.5 bottom-1.5" /></div>
+					)}
+					<p aria-hidden="true" class="mt-2.5 mb-1 space-y-1.5"><span class="block h-1.5 w-4/5 rounded-full bg-accent/60" /><span class="block h-1.5 w-1/2 rounded-full bg-accent/35" /></p>
+				</li>
+			))}
+		</ul>
+		<div class="order-1 min-w-0 lg:order-2">
+			<div class="reveal">
+				<h2 class="section-title">Project Works</h2>
+				<p class="mt-4 text-lg">I've posted on Facebook and TikTok for Luna Elisse and Tranzzie Eyeglasses using AI and Automation tools. Now I also build the workflows that do the posting.</p>
+				<p class="mt-5 text-lg font-semibold italic">Want something like this for your business?</p>
+				<a href="#contact" class="pill mt-3">Send Me a Message</a>
+			</div>
+			<div class="mt-12 space-y-12">
+				<Slider title="Facebook posts" name="post" alt="Facebook post" />
+				<Slider title="TikTok videos" name="video" alt="TikTok video" />
+			</div>
+		</div>
+	</div>
+
+	<!-- The bigger picture that opens when a project picture is clicked. It can be zoomed and moved around. -->
+	<dialog id="full-picture" class="full-picture m-auto max-h-none max-w-none bg-transparent p-0" aria-label="Bigger picture">
+		<div class="flex w-[96vw] flex-col gap-2">
+			<div class="flex items-center justify-between gap-2">
+				<div class="flex items-center gap-1.5 rounded-full bg-page p-1 text-main shadow-soft">
+					<button type="button" class={tool} data-zoom="out" aria-label="Zoom out"><svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14" /></svg></button>
+					<span class="w-12 text-center text-sm font-semibold tabular-nums" data-level aria-live="polite">100%</span>
+					<button type="button" class={tool} data-zoom="in" aria-label="Zoom in"><svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
+					<button type="button" class="h-9 cursor-pointer rounded-full px-3 text-sm font-semibold transition-colors hover:bg-card" data-zoom="fit">Fit</button>
+					<!-- Turns the magnifying lens on and off (only with a mouse; phones pinch to zoom instead). -->
+					<button type="button" class="flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-3 text-sm font-semibold transition-colors hover:bg-card aria-pressed:bg-button aria-pressed:text-button-text pointer-coarse:hidden" data-magnify aria-pressed="false">
+						<svg viewBox="0 0 24 24" class="size-4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>
+						<span>Magnify</span>
+					</button>
+				</div>
+				<button type="button" class="grid size-11 cursor-pointer place-items-center rounded-full bg-page text-main shadow-soft transition-colors hover:bg-card" data-close-full aria-label="Close">
+					<svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+				</button>
+			</div>
+			<div class="relative h-[72vh] w-full touch-none overflow-hidden rounded-2xl bg-[#1c1c1c] shadow-soft outline-none select-none lg:h-[80vh]" data-view tabindex="-1" autofocus>
+				<div class="absolute top-0 left-0 origin-top-left" data-layer>
+					<img alt="" draggable="false" class="block max-w-none" />
+				</div>
+				<!-- The magnifying lens: follows the mouse and shows what's under it bigger. -->
+				<div aria-hidden="true" class="pointer-events-none absolute top-0 left-0 hidden size-36 rounded-full border-[3px] border-accent bg-[#171717] bg-no-repeat shadow-[0_8px_20px_rgb(0_0_0/0.55)] lg:size-40" data-lens></div>
+			</div>
+			<p class="self-center rounded-full bg-page/90 px-3 py-1 text-xs font-semibold text-main">
+				<span class="pointer-coarse:hidden">Scroll to zoom, drag to move<span data-magnify-hint>. Turn on Magnify for a lens that follows the mouse</span></span>
+				<span class="hidden pointer-coarse:inline">Pinch to zoom, drag to move</span>
+			</p>
+		</div>
+	</dialog>
+</section>
+
+<style>
+	/* The "Process" button: the arrow turns when open, and the steps slide open smoothly
+	   (in browsers that can; others simply show them). */
+	.process {
+		interpolate-size: allow-keywords;
+	}
+	.process::details-content {
+		height: 0;
+		overflow: clip;
+		transition:
+			height 0.35s ease,
+			content-visibility 0.35s allow-discrete;
+	}
+	.process[open]::details-content {
+		height: auto;
+	}
+	/* While a card's steps are open, only that card grows; the others keep their own height. */
+	@media (width >= 64rem) {
+		.project-cards:has(.process[open]) {
+			grid-auto-rows: auto;
+			align-items: start;
+		}
+	}
+	.process-arrow {
+		transition: rotate 0.25s ease;
+	}
+	.process[open] .process-arrow {
+		rotate: 180deg;
+	}
+	@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+		.process summary:hover {
+			scale: 1.08;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.process::details-content,
+		.process-arrow {
+			transition: none;
+		}
+	}
+
+	.full-picture::backdrop {
+		background: rgb(20 12 8 / 0.82);
+	}
+	.full-picture[open] {
+		animation: full-in 0.2s ease-out;
+	}
+	@keyframes full-in {
+		from {
+			opacity: 0;
+			scale: 0.96;
+		}
+	}
+	/* Glides smoothly when the buttons are used; follows the mouse or finger exactly otherwise. */
+	[data-layer].glide {
+		transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.full-picture[open] {
+			animation: none;
+		}
+		[data-layer].glide {
+			transition: none;
+		}
+	}
+</style>
+
+<script>
+	const dialog = document.querySelector<HTMLDialogElement>('#full-picture')!;
+	const view = dialog.querySelector<HTMLElement>('[data-view]')!;
+	const layer = view.querySelector<HTMLElement>('[data-layer]')!;
+	const picture = layer.querySelector('img')!;
+	const lens = view.querySelector<HTMLElement>('[data-lens]')!;
+	const level = dialog.querySelector<HTMLElement>('[data-level]')!;
+
+	// s = zoom, x/y = where the picture's top-left corner sits. fit = the zoom that shows all of it.
+	let s = 1, x = 0, y = 0, fit = 1;
+	// The closest zoom: twice the screenshot's own size, past which it only gets blurry.
+	const most = () => Math.max(fit * 2, 2);
+
+	const draw = (glide = false) => {
+		const vw = view.clientWidth, vh = view.clientHeight;
+		const w = picture.naturalWidth * s, h = picture.naturalHeight * s;
+		// Keep the picture in view: centered when smaller than the box, edges never pulled past the box.
+		x = w <= vw ? (vw - w) / 2 : Math.min(0, Math.max(vw - w, x));
+		y = h <= vh ? (vh - h) / 2 : Math.min(0, Math.max(vh - h, y));
+		layer.classList.toggle('glide', glide);
+		layer.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
+		level.textContent = `${Math.round((s / fit) * 100)}%`;
+	};
+
+	// Zooms to "next", keeping the point (cx, cy) of the box still.
+	const zoomTo = (next: number, cx = view.clientWidth / 2, cy = view.clientHeight / 2, glide = false) => {
+		next = Math.min(most(), Math.max(fit, next));
+		x = cx - ((cx - x) * next) / s;
+		y = cy - ((cy - y) * next) / s;
+		s = next;
+		draw(glide);
+	};
+
+	const showAll = (glide = false) => {
+		if (!picture.naturalWidth) return;
+		fit = Math.min(view.clientWidth / picture.naturalWidth, view.clientHeight / picture.naturalHeight);
+		s = fit;
+		draw(glide);
+	};
+
+	// How it opens: the whole picture on wide screens. On narrow ones a wide picture would be a thin
+	// strip, so it starts zoomed to fill the box from the left, ready to drag sideways.
+	const start = () => {
+		showAll();
+		const fill = view.clientHeight / picture.naturalHeight;
+		if (fill > fit * 2.5) {
+			s = Math.min(most(), fill);
+			x = 0;
+			draw();
+		}
+	};
+
+	// THE LENS. With a mouse and Magnify turned on, a round lens follows the pointer over the picture and
+	// shows that spot magnified. It magnifies 2.5 times what's on screen (and never less than 1.4 times the
+	// screenshot's own size, so even small text is readable). It hides while dragging and off the picture.
+	const hover = matchMedia('(hover: hover) and (pointer: fine)');
+	// The lens is off until the Magnify button at the top is turned on.
+	const magnifyButton = dialog.querySelector<HTMLButtonElement>('[data-magnify]')!;
+	let magnify = false;
+	const hideLens = () => {
+		lens.hidden = true;
+		lens.classList.add('hidden');
+		view.style.cursor = s > fit * 1.001 ? 'grab' : '';
+	};
+	const moveLens = (cx: number, cy: number) => {
+		// The spot under the pointer, in the picture's own pixels.
+		const px = (cx - x) / s, py = (cy - y) / s;
+		if (!magnify || !hover.matches || px < 0 || py < 0 || px > picture.naturalWidth || py > picture.naturalHeight) return hideLens();
+		const big = Math.min(3, Math.max(1.4, s * 2.5));
+		const r = lens.offsetWidth / 2 || 80;
+		lens.classList.remove('hidden');
+		lens.hidden = false;
+		lens.style.backgroundImage = `url("${picture.currentSrc || picture.src}")`;
+		lens.style.backgroundSize = `${picture.naturalWidth * big}px ${picture.naturalHeight * big}px`;
+		// The 3px ring is part of the lens, so the picture inside starts 3px in.
+		lens.style.backgroundPosition = `${r - 3 - px * big}px ${r - 3 - py * big}px`;
+		lens.style.transform = `translate(${cx - r}px, ${cy - r}px)`;
+		view.style.cursor = 'none';
+	};
+
+	let lastSpot: readonly [number, number] | undefined; // where the mouse last was over the box
+	const setMagnify = (on: boolean) => {
+		magnify = on;
+		magnifyButton.setAttribute('aria-pressed', String(on));
+		if (on && lastSpot) moveLens(...lastSpot);
+		else hideLens();
+	};
+	magnifyButton.addEventListener('click', () => setMagnify(!magnify));
+	// The Project Works posts open without the Magnify option; the workflow pictures keep it.
+	const magnifyHint = dialog.querySelector<HTMLElement>('[data-magnify-hint]')!;
+	const offerMagnify = (yes: boolean) => {
+		magnifyButton.hidden = !yes;
+		magnifyHint.hidden = !yes;
+	};
+
+	document.querySelectorAll<HTMLButtonElement>('[data-open-full]').forEach((button) =>
+		button.addEventListener('click', () => {
+			picture.style.visibility = 'hidden';
+			picture.src = button.dataset.openFull!;
+			picture.alt = button.dataset.alt ?? '';
+			setMagnify(false);
+			offerMagnify(!('noMagnify' in button.dataset));
+			dialog.showModal();
+			picture
+				.decode()
+				.then(start)
+				.finally(() => (picture.style.visibility = ''));
+		})
+	);
+
+	dialog.querySelector('[data-close-full]')!.addEventListener('click', () => dialog.close());
+	// Clicking the dark area around the picture closes it too.
+	dialog.addEventListener('click', (e) => {
+		if (e.target === dialog || e.target === dialog.firstElementChild) dialog.close();
+	});
+
+	dialog.querySelectorAll<HTMLButtonElement>('[data-zoom]').forEach((button) =>
+		button.addEventListener('click', () => {
+			const how = button.dataset.zoom;
+			if (how === 'fit') showAll(true);
+			else zoomTo(how === 'in' ? s * 1.5 : s / 1.5, undefined, undefined, true);
+		})
+	);
+
+	const spot = (e: { clientX: number; clientY: number }) => {
+		const box = view.getBoundingClientRect();
+		return [e.clientX - box.left, e.clientY - box.top] as const;
+	};
+
+	// Mouse wheel or trackpad zooms toward the pointer.
+	view.addEventListener(
+		'wheel',
+		(e) => {
+			e.preventDefault();
+			zoomTo(s * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.002)), ...spot(e));
+			moveLens(...spot(e));
+		},
+		{ passive: false }
+	);
+
+	// Double-click zooms in there; at the closest zoom it goes back to showing everything.
+	view.addEventListener('dblclick', (e) => {
+		if (s >= most() * 0.999) showAll(true);
+		else zoomTo(s * 2, ...spot(e), true);
+		hideLens();
+	});
+
+	// Drag with one finger or the mouse to move; pinch with two fingers to zoom.
+	const fingers = new Map<number, { clientX: number; clientY: number }>();
+	let last: { cx: number; cy: number; gap: number } | undefined;
+	const measure = () => {
+		const [a, b] = [...fingers.values()];
+		const [ax, ay] = spot(a);
+		if (!b) return { cx: ax, cy: ay, gap: 0 };
+		const [bx, by] = spot(b);
+		return { cx: (ax + bx) / 2, cy: (ay + by) / 2, gap: Math.hypot(ax - bx, ay - by) };
+	};
+	view.addEventListener('pointerdown', (e) => {
+		view.setPointerCapture(e.pointerId);
+		fingers.set(e.pointerId, e);
+		last = measure();
+		hideLens();
+		if (s > fit * 1.001) view.style.cursor = 'grabbing';
+	});
+	view.addEventListener('pointermove', (e) => {
+		if (!fingers.has(e.pointerId) || !last) {
+			// Just moving the mouse over it: the lens follows.
+			if (e.pointerType === 'mouse') moveLens(...(lastSpot = spot(e)));
+			return;
+		}
+		fingers.set(e.pointerId, e);
+		const now = measure();
+		x += now.cx - last.cx;
+		y += now.cy - last.cy;
+		if (now.gap && last.gap) zoomTo((s * now.gap) / last.gap, now.cx, now.cy);
+		else draw();
+		last = now;
+	});
+	const lift = (e: PointerEvent) => {
+		fingers.delete(e.pointerId);
+		last = fingers.size ? measure() : undefined;
+		if (fingers.size) return;
+		draw();
+		if (e.pointerType === 'mouse' && e.type === 'pointerup') moveLens(...spot(e));
+	};
+	view.addEventListener('pointerup', lift);
+	view.addEventListener('pointercancel', lift);
+	view.addEventListener('pointerleave', () => {
+		lastSpot = undefined;
+		hideLens();
+	});
+
+	// Keyboard: + and - zoom, 0 shows everything.
+	dialog.addEventListener('keydown', (e) => {
+		if (e.key === '+' || e.key === '=') zoomTo(s * 1.5, undefined, undefined, true);
+		else if (e.key === '-') zoomTo(s / 1.5, undefined, undefined, true);
+		else if (e.key === '0') showAll(true);
+		else if ((e.key === 'm' || e.key === 'M') && !magnifyButton.hidden) return setMagnify(!magnify);
+		else return;
+		hideLens();
+	});
+	dialog.addEventListener('close', hideLens);
+
+	window.addEventListener('resize', () => {
+		if (!dialog.open) return;
+		const zoom = s / fit;
+		showAll();
+		zoomTo(fit * zoom);
+		hideLens();
+	});
+</script>

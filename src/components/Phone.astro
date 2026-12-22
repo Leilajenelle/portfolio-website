@@ -1,0 +1,15 @@
+---
+import Picture from './Picture.astro';
+
+interface Props {
+	name: string;
+	sample: string;
+	alt: string;
+	sizes: string;
+}
+---
+
+<div class="relative aspect-[9/18.5] overflow-hidden rounded-[14%/7%] border-[3px] border-main bg-main">
+	<Picture {...Astro.props} class="size-full rounded-[11%/5.5%] object-cover" tagClass="top-2 left-1/2 -translate-x-1/2" />
+	<span aria-hidden="true" class="absolute inset-x-[10%] bottom-[4%] h-[3.5%] rounded-full border border-page/80" />
+</div>

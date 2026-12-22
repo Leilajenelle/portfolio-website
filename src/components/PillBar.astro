@@ -1,0 +1,39 @@
+---
+// The rounded bar with icons, used under the hero and in Contact.
+interface Props {
+	items: { big: string; small: string; icon: string; href?: string }[];
+	/** Columns wipe in, then wipe out as they scroll away. */
+	wipe?: boolean;
+}
+
+const icons: Record<string, string> = {
+	medal: 'M12 14a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11zM8.5 13l-2 8 5.5-3 5.5 3-2-8',
+	people: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14.500c2.200.800 3.500 2.700 3.500 5.500',
+	phone: 'M6 3h4l1.500 5-2.500 1.800a12 12 0 0 0 5.200 5.200L16 12.500l5 1.500v4a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z',
+	mail: 'M3 6h18v12H3zM3 7l9 7 9-7',
+	calendar: 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',
+	person: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-5 4-7 8-7s8 2 8 7',
+	pin: 'M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12zM12 11.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z',
+};
+
+const { items, wipe } = Astro.props;
+---
+
+<ul class:list={['grid items-center gap-5 rounded-[2rem] card px-6 py-6 shadow-soft lg:auto-cols-fr lg:items-stretch lg:grid-flow-col lg:grid-cols-none lg:gap-0 lg:rounded-full lg:px-4 lg:py-4', items.length === 3 ? 'md:max-lg:grid-cols-3' : 'md:max-lg:grid-cols-2']}>
+	{items.map((item, i) => {
+		const Tag = item.href ? 'a' : 'div';
+		return (
+			<li class:list={['min-w-0 lg:flex lg:min-h-13 lg:items-center lg:justify-center lg:border-l lg:border-accent lg:px-5 lg:first:border-0', wipe && 'wipe-out']} style={wipe && `--i:${i}`}>
+				<Tag href={item.href} class:list={['zoom-left flex w-fit max-w-full min-w-0 items-center gap-4 lg:gap-3', wipe && 'wipe-in']}>
+					<span class="grid size-13 shrink-0 place-items-center rounded-full bg-main text-accent">
+						<svg viewBox="0 0 24 24" aria-hidden="true" class="size-6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d={icons[item.icon]} /></svg>
+					</span>
+					<span class="min-w-0">
+						<span class="block leading-snug font-bold">{item.big}</span>
+						<span class:list={['block text-sm text-balance wrap-anywhere text-small', items.length === 3 && !item.href && 'lg:w-40']}>{item.small}</span>
+					</span>
+				</Tag>
+			</li>
+		);
+	})}
+</ul>

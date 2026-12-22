@@ -1,0 +1,36 @@
+---
+// Your ID badge on a lanyard for the first section (not on the page right now).
+// To use it, put <Badge /> in Hero.astro, data-hero-text on the text beside it, and overflow-x-clip on the section.
+// It drops down on its strap when the page loads and each time you scroll back up to it, and visitors
+// can drag it: when they let go it swings back.
+// Visitors who turn motion off on their device see it hanging still.
+import Picture from './Picture.astro';
+import { site } from '../data/site';
+---
+
+<div class="lanyard md:[--strap:6.5rem]" data-badge data-text="[data-hero-text]">
+	<script is:inline>
+		if (matchMedia('(prefers-reduced-motion: no-preference)').matches) document.currentScript.parentElement.setAttribute('data-wait', '');
+	</script>
+	<!-- The strap and the card turn around the top of the strap. -->
+	<div class="lanyard-arm" data-arm>
+		<div class="lanyard-strap" aria-hidden="true"></div>
+		<!-- The card also turns a little on its own, around the clip. -->
+		<div class="lanyard-card" data-card>
+			<div class="lanyard-clip" aria-hidden="true"></div>
+			<div class="relative rounded-[1.4rem] border border-accent bg-page p-3 shadow-soft">
+				<div aria-hidden="true" class="mx-auto mt-1.5 h-2 w-12 rounded-full bg-card shadow-[inset_0_1px_3px_color-mix(in_srgb,var(--color-main)_35%,transparent)]"></div>
+				<!-- The whole photo, in its own 4:5 shape. -->
+				<div class="relative mt-2.5 aspect-[4/5] overflow-hidden rounded-2xl bg-card outline-1 -outline-offset-1 outline-accent">
+					<Picture name="portrait" sample="portrait" alt={`Portrait of ${site.name}`} sizes="(min-width: 1024px) 248px, (min-width: 768px) 208px, 224px" widths={[320, 500, 750]} quality={82} eager class="size-full object-cover" tagClass="right-3 bottom-3" />
+				</div>
+				<p class="mt-3 px-1 text-xl leading-tight font-bold">{site.name}</p>
+				<p class="px-1 pb-1 text-sm text-small">{site.role}</p>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script>
+	import '../scripts/lanyard';
+</script>

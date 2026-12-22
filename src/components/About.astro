@@ -1,40 +1,171 @@
 ---
-import { url } from '../lib/url';
-import SectionHeading from './SectionHeading.astro';
-import { site } from '../data/site';
+import Socials from './Socials.astro';
+import Picture from './Picture.astro';
+import { site, reasons, experience } from '../data/site';
+import { findLogo } from '../data/images';
+
+// The logos under Experience (centered): the real logo if it's in src/assets/logos, a dashed spot until then.
+// A logo fills its spot, so save it with some of its own background around it (about 1.8 times as wide as tall).
+const logos = experience.map((e) => ({ name: e.company.split(' - ')[0], src: findLogo(e.logo) }));
 ---
 
-<section id="about" class="section border-y border-line bg-surface/40">
-  <div class="container-page grid items-center gap-14 md:grid-cols-[minmax(0,320px)_1fr]">
-    <div class="reveal relative mx-auto w-full max-w-[320px]">
-      <div class="absolute inset-0 translate-x-3 translate-y-3 rounded-3xl border border-warm/50" aria-hidden="true"></div>
-      <img
-        src={url(site.photo)}
-        alt={`Portrait of ${site.name}`}
-        width="400"
-        height="500"
-        class="relative aspect-[4/5] w-full rounded-3xl border border-line object-cover"
-        loading="lazy"
-      />
-    </div>
+<section id="about" class="pt-14">
+	<div class="bg-card overflow-clip">
+		<div class="wrap grid items-center gap-10 py-16 md:grid-cols-2 md:py-0">
+			<div class="reveal md:py-24" data-about-text>
+				<h2 class="section-title">About Me</h2>
+				<p class="mt-5 text-base text-justify hyphens-none sm:text-lg">I’m Leila, a multi-talented professional with over three years of experience in virtual assistance, business support, marketing automation, and customer relationship management.</p>
+				<p class="mt-4 text-base text-justify hyphens-none sm:text-lg">I help businesses streamline their operations, simplify workflows, and save time through smart systems and automation using tools like GoHighLevel, Zapier, n8n, Facebook Automation, and Meta Ads.</p>
+				<p class="mt-4 text-base text-justify hyphens-none sm:text-lg">With a mix of technical skills, creativity, and business knowledge, I’m passionate about helping businesses work smarter, improve customer experiences, and grow more efficiently.</p>
+				{site.resume && <a href={site.resume} download class="pill mt-6">Download Resume</a>}
+			</div>
+			<!-- Your photo as an ID badge on a lanyard, hanging from the top of the section (left of the text on wider screens). It drops down on its
+			     strap each time the section scrolls into view, and visitors can drag it. The whole photo shows, uncropped, in its 3:4 shape. -->
+			<div class="mx-auto w-full max-w-[19.5rem] sm:max-w-[21rem] md:order-first md:mb-20 md:ml-0 md:max-w-[18rem] md:self-start lg:ml-12 lg:max-w-[21.5rem]">
+				<div class="lanyard [--strap:5.25rem] md:[--strap:9.75rem] lg:[--strap:10.5rem]" data-badge data-text="[data-about-text]">
+					<script is:inline>
+						if (matchMedia('(prefers-reduced-motion: no-preference)').matches) document.currentScript.parentElement.setAttribute('data-wait', '');
+					</script>
+					<div class="lanyard-arm" data-arm>
+						<div class="lanyard-strap" aria-hidden="true"></div>
+						<div class="lanyard-card" data-card>
+							<div class="lanyard-clip" aria-hidden="true"></div>
+							<div class="relative rounded-[1.6rem] border border-accent bg-page p-3 shadow-soft" data-face>
+								<div aria-hidden="true" class="mx-auto mt-1.5 h-2 w-12 rounded-full bg-card shadow-[inset_0_1px_3px_color-mix(in_srgb,var(--color-main)_35%,transparent)]"></div>
+								<div class="mt-2.5 flex items-center justify-between gap-2 rounded-xl bg-button py-1.5 pr-1.5 pl-3 text-button-text sm:pl-4 md:pl-3 lg:pl-4">
+									<p class="text-[0.625rem] font-bold tracking-[0.14em] whitespace-nowrap uppercase sm:text-[0.6875rem] sm:tracking-[0.16em] md:text-[0.625rem] md:tracking-[0.14em] lg:text-[0.6875rem] lg:tracking-[0.16em]">Work With Me</p>
+									<Socials small />
+								</div>
+								<div class="relative mt-3 aspect-[3/4] overflow-hidden rounded-2xl bg-card outline-1 -outline-offset-1 outline-accent">
+									<Picture name="about" sample="about" alt={`${site.name} at a laptop showing an n8n workflow that posts to Facebook`} sizes="(min-width: 1024px) 320px, (min-width: 768px) 272px, (min-width: 640px) 312px, 288px" widths={[400, 640, 960]} quality={80} class="size-full object-cover" tagClass="top-3 right-3" />
+								</div>
+								<div class="mt-3 flex items-end justify-between gap-3 px-1 pb-1">
+									<div>
+										<p class="font-display text-lg leading-tight font-bold">{site.name}</p>
+										<p class="text-sm text-small">{site.role}</p>
+									</div>
+									<!-- Small workflow: three steps joined by lines -->
+									<span aria-hidden="true" class="mb-1 flex shrink-0 items-center">
+										{[0, 1, 2].map((n) => (
+											<Fragment>
+												{n > 0 && <span class="h-0.5 w-3 bg-accent"></span>}
+												<span class:list={['size-3.5 rounded-[0.25rem] border-2 border-accent', n === 2 && 'bg-accent']}></span>
+											</Fragment>
+										))}
+									</span>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
 
-    <div class="reveal">
-      <SectionHeading index="04" label="About" title="From doing the busywork to automating it" />
-      <div class="mt-6 space-y-4 text-lg leading-relaxed text-muted">
-        <p>
-          Before automation, I worked in online business: handling invoices, tax filing, and posting to Facebook and TikTok. I
-          know which tasks quietly eat a seller's week.
-        </p>
-        <p>
-          Then I started teaching <span class="text-ink">n8n</span> and AI to do them. Now I build workflows that post to pages,
-          read invoices and answer customers, so owners can spend their time on products and people.
-        </p>
-        <p>
-          I believe automation should be simple enough that your team trusts it: clear steps, checks before anything goes live,
-          and a record of everything it did.
-        </p>
-      </div>
-      <p class="mt-6 font-mono text-xs text-muted">{site.location}</p>
-    </div>
-  </div>
+	<!-- Two separate boxes: always the same size: side by side on computers (24px apart), one above the other on phones and tablets. -->
+	<div class="about-boxes wrap grid gap-12 py-16 sm:py-24 lg:gap-6">
+		<div class="reveal about-box">
+			<h2 class="text-2xl uppercase sm:text-3xl">Why work with me?</h2>
+			<ul class="about-list mt-5 list-disc space-y-2 pl-5 text-lg [--item-gap:0.5rem]">{reasons.map((r) => <li>{r}</li>)}</ul>
+		</div>
+		<div class="reveal about-box">
+			<h2 class="text-2xl uppercase sm:text-3xl">Experience</h2>
+			<ul class="about-list exp-list mt-5 space-y-5 [--item-gap:1.25rem]">
+				{experience.map((e) => (
+					<li>
+						<h3 class="exp-name">{e.company}</h3>
+						{(e.role || e.dates) && <p class="font-medium">{[e.role, e.dates].filter(Boolean).join(', ')}</p>}
+						<p class="text-lg text-small">{e.text}</p>
+					</li>
+				))}
+			</ul>
+			<ul class="mt-6 flex flex-wrap justify-center gap-3 border-t border-accent/40 pt-5" aria-label="Businesses I've worked with">
+				{logos.map((l) => (
+					<li class="grid h-20 w-36 place-items-center overflow-hidden rounded-2xl bg-page">
+						{l.src ? (
+							<img src={l.src} alt={`${l.name} logo`} class="size-full object-cover" />
+						) : (
+							<span class="grid size-full place-items-center rounded-2xl border-2 border-dashed border-accent px-2 text-center text-xs leading-snug font-semibold text-small">{l.name}<br />logo</span>
+						)}
+					</li>
+				))}
+			</ul>
+		</div>
+	</div>
 </section>
+
+<script>
+	import '../scripts/lanyard';
+</script>
+
+<style>
+	/* The "Why work with me?" and "Experience" boxes. */
+	.about-box {
+		min-width: 0;
+		padding: 1.5rem;
+		border: 2px solid var(--color-accent);
+		border-block-width: 6px; /* thicker lines on top and bottom, as an accent */
+		border-radius: 28px;
+		background: var(--color-card);
+		box-shadow: 0 6px 20px color-mix(in srgb, var(--color-main) 7%, transparent);
+		transition:
+			scale 0.25s ease-out,
+			box-shadow 0.25s ease-out;
+
+		@media (width >= 48rem) {
+			padding: 2rem;
+		}
+
+		/* Zooms in a little when the mouse is over it (4%: enough to see, without touching the other box). */
+		@media (hover: hover) {
+			&:hover {
+				position: relative;
+				z-index: 1;
+				scale: 1.04;
+				box-shadow: 0 14px 32px color-mix(in srgb, var(--color-main) 14%, transparent);
+			}
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			transition: none;
+		}
+	}
+
+	/* Both boxes are always the same size: side by side on computers, and on phones and tablets,
+	   where they're stacked, the shorter one is stretched to match the taller. The one with less in it
+	   spreads its items evenly from top to bottom instead of leaving space at the bottom. */
+	.about-boxes {
+		grid-auto-rows: 1fr;
+
+		@media (width >= 64rem) {
+			grid-template-columns: 1fr 1fr;
+		}
+	}
+
+	.about-box {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.about-list {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		justify-content: space-between;
+		gap: var(--item-gap); /* never closer than usual */
+	}
+
+	.about-list > li {
+		margin-block: 0;
+	}
+
+	/* Business names stay on one line: full size (20px) when there's room, a little smaller in a
+	   narrow box. 4.4% of the box's width fits the longest name, Luna Elisse's. */
+	.exp-list {
+		container-type: inline-size;
+	}
+	.exp-name {
+		font-size: min(1.25rem, 4.4cqi);
+		white-space: nowrap;
+	}
+</style>

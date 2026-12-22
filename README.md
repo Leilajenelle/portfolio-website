@@ -1,39 +1,43 @@
-# Portfolio website
-
-Personal portfolio for an AI Automation Specialist: n8n workflows and AI automations for online businesses.
-
-Built with [Astro](https://astro.build) and Tailwind CSS. Dark "cool, tech, friendly" theme with a light-mode toggle.
-
-## Run it locally
+# Astro Starter Kit: Minimal
 
 ```sh
-npm install
-npm run dev      # http://localhost:4321
-npm run build    # production build in dist/
+npm create astro@latest -- --template minimal
 ```
 
-## Where to edit things
+> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
 
-| What | File |
-| --- | --- |
-| Name, links, booking URL, email, photo, location | `src/data/site.ts` (`site`) |
-| Services and prices (₱ and $) | `src/data/site.ts` (`services`, `extras`) |
-| How I work, tools, experience, testimonials | `src/data/site.ts` |
-| Case studies | `src/content/projects/*.md` |
-| Notes (blog posts) | `src/content/notes/*.md` (set `draft: true` to hide one) |
-| Colours and fonts | `src/styles/global.css` |
-| Photo | put it in `public/images/` and update `site.photo` |
-| Resume | put `resume.pdf` in `public/` and set `site.resumeUrl: '/resume.pdf'` |
+## 🚀 Project Structure
 
-Search for `TODO` to find every placeholder.
+Inside of your Astro project, you'll see the following folders and files:
 
-## Contact form
+```text
+/
+├── public/
+├── src/
+│   └── pages/
+│       └── index.astro
+└── package.json
+```
 
-Copy `.env.example` to `.env` and set `PUBLIC_CONTACT_WEBHOOK_URL` to an n8n webhook that accepts a JSON POST (`name`, `email`, `task`, `source`). Without it, the form opens an email to `site.email`.
+Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
 
-## Deploy
+There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
 
-Every push to `main` deploys to GitHub Pages through `.github/workflows/deploy.yml`:
-https://leilajenelle.github.io/portfolio-website/
+Any static assets, like images, can be placed in the `public/` directory.
 
-Internal links go through `url()` in `src/lib/url.ts`, which adds the `/portfolio-website` prefix. For a custom domain later, change `site` and remove `base` in `astro.config.mjs`.
+## 🧞 Commands
+
+All commands are run from the root of the project, from a terminal:
+
+| Command                   | Action                                           |
+| :------------------------ | :----------------------------------------------- |
+| `npm install`             | Installs dependencies                            |
+| `npm run dev`             | Starts local dev server at `localhost:4321`      |
+| `npm run build`           | Build your production site to `./dist/`          |
+| `npm run preview`         | Preview your build locally, before deploying     |
+| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
+| `npm run astro -- --help` | Get help using the Astro CLI                     |
+
+## 👀 Want to learn more?
+
+Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).

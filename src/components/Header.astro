@@ -1,0 +1,47 @@
+---
+import { site, sections } from '../data/site';
+---
+
+<header class="site-header sticky top-0 z-10 bg-page shadow-[0_1px_0_var(--color-accent)]">
+	<div class="md:flex md:items-center md:gap-6 md:pl-8">
+		<a href="#main" class="zoom-left flex w-fit h-6 shrink-0 items-end px-5 font-[Arial,Helvetica,sans-serif] text-xs leading-none whitespace-nowrap sm:px-8 md:h-11 md:items-center md:px-0">{site.logo}</a>
+
+		<!-- Always visible. On small screens the row slides sideways. -->
+		<nav aria-label="Main" class="tabs relative ml-auto flex w-fit max-w-full min-w-0 gap-1.5 overflow-x-auto px-5 py-1 sm:px-8 md:pl-2">
+			{sections.map((s, i) => <a href={s.href} aria-current={i === 0 ? 'true' : undefined} class="pill tab relative min-h-9 shrink-0 px-3 text-xs">{s.label}</a>)}
+		</nav>
+	</div>
+</header>
+
+<script>
+	// Highlight the tab of the section on screen, and keep that tab in view.
+	const nav = document.querySelector<HTMLElement>('.tabs')!;
+	const tabs = [...nav.querySelectorAll<HTMLAnchorElement>('a')].map((tab) => ({
+		tab,
+		section: document.querySelector<HTMLElement>(tab.hash)!,
+	}));
+	let current = tabs[0];
+	let waiting = false;
+
+	const update = () => {
+		waiting = false;
+		const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+		const passed = tabs.filter(({ section }) => section.getBoundingClientRect().top <= window.innerHeight * 0.3);
+		const next = atEnd && window.scrollY > 0 ? tabs[tabs.length - 1] : (passed[passed.length - 1] ?? tabs[0]);
+		if (next === current) return;
+		current.tab.removeAttribute('aria-current');
+		next.tab.setAttribute('aria-current', 'true');
+		current = next;
+		nav.scrollTo({ left: next.tab.offsetLeft - (nav.clientWidth - next.tab.offsetWidth) / 2 });
+	};
+
+	const queue = () => {
+		if (waiting) return;
+		waiting = true;
+		requestAnimationFrame(update);
+	};
+
+	window.addEventListener('scroll', queue, { passive: true });
+	window.addEventListener('resize', queue);
+	update();
+</script>

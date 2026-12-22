@@ -1,0 +1,31 @@
+---
+// Shows your real picture from src/assets, or a drawing marked "Sample" until you add it.
+import { Image } from 'astro:assets';
+import { findImage, findSample } from '../data/images';
+
+interface Props {
+	name: string;
+	sample: string;
+	alt: string;
+	sizes: string;
+	class?: string;
+	eager?: boolean;
+	tagClass?: string;
+	/** Sizes made for visitors, in pixels wide. */
+	widths?: number[];
+	quality?: number;
+}
+
+const { name, sample, alt, sizes, class: cls, eager, tagClass = 'top-2 left-2', widths = [300, 600, 1000], quality = 92 } = Astro.props;
+const real = findImage(name);
+const loading = eager ? 'eager' : 'lazy';
+---
+
+{real ? (
+	<Image src={real} alt={alt} widths={widths} sizes={sizes} quality={quality} loading={loading} class={cls} />
+) : (
+	<Fragment>
+		<img src={findSample(sample)} alt="Sample drawing" loading={loading} class={cls} />
+		<span aria-hidden="true" class:list={['absolute z-1 rounded-md bg-page px-1.5 py-0.5 text-[0.7rem] leading-snug font-semibold text-main shadow-sm', tagClass]}>Sample</span>
+	</Fragment>
+)}

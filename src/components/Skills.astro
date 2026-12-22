@@ -1,0 +1,33 @@
+---
+import { skills } from '../data/site';
+import { findLogo } from '../data/images';
+---
+
+<section id="skills" class="bg-card py-16 sm:py-24">
+	<div class="wrap">
+		<div class="reveal text-center">
+			<h2 class="section-title">Skills</h2>
+			<p class="mx-auto mt-3 max-w-xl text-lg font-medium">AI tools that read and write, paired with automation tools that move the work along.</p>
+		</div>
+		<ul class="mt-10 flex flex-wrap justify-center gap-4 sm:mt-14 sm:gap-6">
+			{skills.map((s, i) => (
+				<li class="lift w-[calc((100%-1rem)/2)] sm:w-[calc((100%-4.5rem)/4)]">
+					<!-- The tool's logo on a cream tile (or its name in letters until a logo file is added). -->
+					<div class:list={['grid h-32 place-items-center rounded-t-3xl pb-4 sm:h-40', i % 2 ? 'bg-accent/60' : 'bg-accent']}>
+						<span class="grid size-20 place-items-center rounded-2xl bg-page shadow-soft sm:size-24">
+							{findLogo(s.logo) ? (
+								<img src={findLogo(s.logo)} alt={`${s.name} logo`} width="56" height="56" loading="lazy" class="size-12 object-contain sm:size-14" />
+							) : (
+								<span aria-hidden="true" class="font-display text-2xl font-bold tracking-tight sm:text-3xl">{s.name}</span>
+							)}
+						</span>
+					</div>
+					<div class="relative -mt-5 card rounded-3xl p-4 sm:p-5">
+						<h3 class="text-xl">{s.name}</h3>
+						<p class="text-small">{s.kind}</p>
+					</div>
+				</li>
+			))}
+		</ul>
+	</div>
+</section>
