@@ -153,7 +153,14 @@ export const services = [
 ];
 
 export const packages = [
-  { name: 'One Workflow', price: '', includes: ['One task automated from start to finish', 'Tested with your own examples', 'A short guide to how it runs'] },
+  { name: 'One Workflow', price: '$130 per project', note: 'The price may vary depending on the project.', includes: ['One task automated from start to finish', 'Tested with your own examples', 'A short guide to how it runs'] },
   { name: 'Several Workflows', price: '', includes: ['Everything in One Workflow, for each task', 'Workflows that pass details to each other', 'A walkthrough once it is all running'] },
   { name: 'Monthly Support', price: '', includes: ['Regular checks that your workflows still run', 'Repairs when a connected app changes', 'Small changes when your process changes'] },
+];
+
+// PAGES AND ACCOUNTS (in Project Works): the pages you handle, in the same order as their pictures
+// (src/assets/page-1.png, page-2.png: the top of each profile, down to the followers). Clicking one opens it bigger.
+export const pages = [
+  { name: 'Luna.Elisse Online Shop on TikTok' },
+  { name: 'Tranzzie Eyeglasses on Facebook' },
 ];

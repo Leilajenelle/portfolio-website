@@ -16,3 +16,21 @@ export const findSample = (name: string) => samples[`../assets/samples/${name}.s
 const logos = import.meta.glob<string>('../assets/logos/*.{svg,png,jpg,jpeg,webp}', { eager: true, query: '?url', import: 'default' });
 export const findLogo = (name: string) =>
 	Object.entries(logos).find(([path]) => path.split('/').pop()?.replace(/\.\w+$/, '') === name)?.[1];
+
+// Videos in src/assets/videos, e.g. post-1.mp4, with a cover picture of the same name (post-1.jpg)
+// shown until it's played. Returns undefined when there's no video by that name.
+const videos = import.meta.glob<string>('../assets/videos/*.{mp4,webm,mov,MP4,MOV}', { eager: true, query: '?url', import: 'default' });
+const covers = import.meta.glob<string>('../assets/videos/*.{jpg,jpeg,png,webp}', { eager: true, query: '?url', import: 'default' });
+const byName = (files: Record<string, string>, name: string) =>
+	Object.entries(files).find(([path]) => path.split('/').pop()?.replace(/\.\w+$/, '') === name)?.[1];
+export const findVideo = (name: string) => {
+	const src = byName(videos, name);
+	return src ? { src, cover: byName(covers, name) } : undefined;
+};
+
+// Moving pictures (GIFs) in src/assets, e.g. service-1.gif. They're used as they are, because turning them
+// into still web pictures would stop them moving. Gives the file's address and size, or undefined when
+// there's no GIF by that name.
+const gifs = import.meta.glob<{ default: ImageMetadata }>('../assets/*.{gif,GIF}', { eager: true });
+export const findGif = (name: string) =>
+	Object.entries(gifs).find(([path]) => path.split('/').pop()?.replace(/\.\w+$/, '') === name)?.[1].default;

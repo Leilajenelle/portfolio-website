@@ -1,5 +1,6 @@
 ---
 import Picture from './Picture.astro';
+import { findVideo } from '../data/images';
 
 interface Props {
 	name: string;
@@ -7,9 +8,50 @@ interface Props {
 	alt: string;
 	sizes: string;
 }
+
+// If there's a video with this name in src/assets/videos, the phone plays it; otherwise it shows the picture.
+const video = findVideo(Astro.props.name);
 ---
 
-<div class="relative aspect-[9/18.5] overflow-hidden rounded-[14%/7%] border-[3px] border-main bg-main">
-	<Picture {...Astro.props} class="size-full rounded-[11%/5.5%] object-cover" tagClass="top-2 left-1/2 -translate-x-1/2" />
-	<span aria-hidden="true" class="absolute inset-x-[10%] bottom-[4%] h-[3.5%] rounded-full border border-page/80" />
+<div class="relative aspect-[9/18.5] overflow-hidden rounded-[14%/7%] border-[3px] border-main bg-main" data-phone>
+	{video ? (
+		<Fragment>
+			<video src={video.src} poster={video.cover} preload="none" playsinline class="size-full rounded-[11%/5.5%] object-cover" aria-label={Astro.props.alt} data-phone-video />
+			<!-- Covers the video until it's started; tapping anywhere on it plays with sound. The play sign is a small
+			     badge in the top-right corner, so it doesn't hide the cover picture. -->
+			<button type="button" class="group absolute inset-0 cursor-pointer" data-play aria-label={`Play ${Astro.props.alt}`}>
+				<span class="absolute top-[3.5%] right-[7%] grid size-8 place-items-center rounded-full bg-page/95 text-main shadow-soft transition-transform group-hover:scale-115 sm:size-9">
+					<svg viewBox="0 0 24 24" class="ml-px size-4 sm:size-4.5" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" /></svg>
+				</span>
+			</button>
+		</Fragment>
+	) : (
+		<Fragment>
+			<Picture {...Astro.props} class="size-full rounded-[11%/5.5%] object-cover" tagClass="top-2 left-1/2 -translate-x-1/2" />
+			<span aria-hidden="true" class="absolute inset-x-[10%] bottom-[4%] h-[3.5%] rounded-full border border-page/80" />
+		</Fragment>
+	)}
 </div>
+
+<script>
+	const all = document.querySelectorAll<HTMLVideoElement>('[data-phone-video]');
+	all.forEach((video) => {
+		const play = video.parentElement!.querySelector<HTMLButtonElement>('[data-play]')!;
+		play.addEventListener('click', () => {
+			play.hidden = true;
+			video.controls = true; // play/pause, sound and full screen once it's going
+			// Always start with the sound on, at full volume.
+			video.muted = false;
+			video.volume = 1;
+			video.play();
+		});
+		// Only one video plays at a time.
+		video.addEventListener('play', () => all.forEach((other) => other !== video && other.pause()));
+		// When it finishes, it goes back to the cover with the play button.
+		video.addEventListener('ended', () => {
+			video.controls = false;
+			video.load();
+			play.hidden = false;
+		});
+	});
+</script>

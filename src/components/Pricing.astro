@@ -1,6 +1,7 @@
 ---
 import Picture from './Picture.astro';
 import { services, packages, hourlyRate } from '../data/site';
+import { findGif } from '../data/images';
 
 const quote = 'Ask for a quote';
 ---
@@ -12,16 +13,31 @@ const quote = 'Ask for a quote';
 	</div>
 
 	<ul class="mt-10 grid gap-5 sm:mt-14 sm:grid-cols-2 lg:grid-cols-4">
-		{services.map((s) => (
+		{services.map((s) => {
+			// A GIF with the picture's name (e.g. service-1.gif) is shown moving. A wide one (made in the card's 4:3 shape,
+			// with plain background at the bottom where the text box overlaps) fills the card; a square one is shown
+			// whole on its own background colour, kept clear of that overlap.
+			const gif = findGif(s.picture);
+			const wide = gif && gif.width / gif.height > 1.2;
+			return (
 			<li class="lift flex flex-col">
-				<div class="relative overflow-hidden rounded-t-3xl"><Picture name={s.picture} sample={s.sample} alt={s.title} sizes="(min-width: 1024px) 260px, 90vw" class="aspect-[4/3] w-full object-cover" /></div>
+				<div class="relative overflow-hidden rounded-t-3xl">
+					{gif && wide ? (
+						<img src={gif.src} alt={s.title} width={gif.width} height={gif.height} loading="lazy" decoding="async" class="aspect-[4/3] w-full object-cover" />
+					) : gif ? (
+						<div class="aspect-[4/3] bg-[#3a2116] pt-1.5 pb-7"><img src={gif.src} alt={s.title} width={gif.width} height={gif.height} loading="lazy" decoding="async" class="size-full object-contain" /></div>
+					) : (
+						<Picture name={s.picture} sample={s.sample} alt={s.title} sizes="(min-width: 1024px) 260px, 90vw" class="aspect-[4/3] w-full object-cover" />
+					)}
+				</div>
 				<div class="relative -mt-6 flex flex-1 flex-col rounded-3xl card p-5">
 					<h3 class="text-xl">{s.title}</h3>
 					<p class="mt-2 mb-4">{s.text}</p>
 					<p class="mt-auto font-semibold">{s.from ? `From ${s.from}` : quote}</p>
 				</div>
 			</li>
-		))}
+			);
+		})}
 	</ul>
 
 	<h3 class="reveal mt-16 text-center text-2xl uppercase sm:text-3xl">Packages</h3>
@@ -30,6 +46,7 @@ const quote = 'Ask for a quote';
 			<div class="lift rounded-3xl border-2 border-accent bg-card p-6">
 				<h4 class="text-xl">{p.name}</h4>
 				<p class="mt-1 text-lg font-semibold">{p.price || quote}</p>
+				{'note' in p && p.note && <p class="mt-1 text-sm italic opacity-80">{p.note}</p>}
 				<ul class="mt-4 list-disc space-y-1.5 pl-5">{p.includes.map((x) => <li>{x}</li>)}</ul>
 			</div>
 		))}
